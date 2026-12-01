@@ -160,3 +160,61 @@ export async function getMeetingsByDate(date: string): Promise<Meeting[]> {
 
   return rows as unknown as Meeting[];
 }
+
+export type MeetingInput = Omit<Meeting, "id">;
+
+export async function createMeeting(data: MeetingInput): Promise<number> {
+  const rows = await sql`
+    INSERT INTO meetings (
+      date, meeting_type, presiding, conducting, announcements,
+      opening_hymn, opening_prayer, ward_business, stake_business,
+      sacrament_hymn, speakers, musical_numbers,
+      closing_hymn, closing_prayer
+    )
+    VALUES (
+      ${data.date}, ${data.type}, ${data.presiding}, ${data.conducting},
+      ${JSON.stringify(data.announcements)}::jsonb,
+      ${data.openingHymn}, ${data.openingPrayer},
+      ${JSON.stringify(data.wardBusiness)}::jsonb,
+      ${data.stakeBusiness}, ${data.sacramentHymn},
+      ${JSON.stringify(data.speakers)}::jsonb,
+      ${JSON.stringify(data.musicalNumbers)}::jsonb,
+      ${data.closingHymn}, ${data.closingPrayer}
+    )
+    RETURNING id
+  `;
+  return Number(rows[0].id);
+}
+
+export async function updateMeeting(
+  id: number,
+  data: MeetingInput
+): Promise<boolean> {
+  const rows = await sql`
+    UPDATE meetings SET
+      date = ${data.date},
+      meeting_type = ${data.type},
+      presiding = ${data.presiding},
+      conducting = ${data.conducting},
+      announcements = ${JSON.stringify(data.announcements)}::jsonb,
+      opening_hymn = ${data.openingHymn},
+      opening_prayer = ${data.openingPrayer},
+      ward_business = ${JSON.stringify(data.wardBusiness)}::jsonb,
+      stake_business = ${data.stakeBusiness},
+      sacrament_hymn = ${data.sacramentHymn},
+      speakers = ${JSON.stringify(data.speakers)}::jsonb,
+      musical_numbers = ${JSON.stringify(data.musicalNumbers)}::jsonb,
+      closing_hymn = ${data.closingHymn},
+      closing_prayer = ${data.closingPrayer}
+    WHERE id = ${id}
+    RETURNING id
+  `;
+  return rows.length > 0;
+}
+
+export async function deleteMeeting(id: number): Promise<boolean> {
+  const rows = await sql`
+    DELETE FROM meetings WHERE id = ${id} RETURNING id
+  `;
+  return rows.length > 0;
+}
