@@ -1,20 +1,10 @@
-﻿export const instant = false;
-
 import Image from "next/image";
 import Link from "next/link";
-import { getApiBaseUrl } from "@/lib/api-url";
 import MeetingCard from "@/components/MeetingCard";
-import { Meeting } from "@/types/meeting";
+import { getMeetings } from "@/lib/meetings-db";
 
 export default async function HomePage() {
-  const baseUrl = await getApiBaseUrl();
-  const response = await fetch(`${baseUrl}/api/meetings`, {
-    cache: "no-store",
-  });
-
-  if (!response.ok) throw new Error("Unable to load meetings.");
-
-  const meetings: Meeting[] = await response.json();
+  const meetings = await getMeetings("", 1);
 
   return (
     <div className="space-y-10">
@@ -47,7 +37,7 @@ export default async function HomePage() {
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-2xl font-bold">Recent Meeting Programs</h2>
           <Link href="/meetings" className="font-semibold text-blue-700">
-            View all →
+            View all ?
           </Link>
         </div>
         <div className="grid gap-5 md:grid-cols-2">
@@ -59,4 +49,3 @@ export default async function HomePage() {
     </div>
   );
 }
-

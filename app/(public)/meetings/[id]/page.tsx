@@ -1,9 +1,6 @@
-﻿export const instant = false;
-
 import { notFound } from "next/navigation";
-import { getApiBaseUrl } from "@/lib/api-url";
 import MeetingDetail from "@/components/MeetingDetail";
-import { Meeting } from "@/types/meeting";
+import { getMeetingById } from "@/lib/meetings-db";
 
 type MeetingPageProps = {
   params: Promise<{ id: string }>;
@@ -17,21 +14,11 @@ export default async function MeetingPage({ params }: MeetingPageProps) {
     notFound();
   }
 
-  const baseUrl = await getApiBaseUrl();
-  const response = await fetch(`${baseUrl}/api/meetings/${meetingId}`, {
-    cache: "no-store",
-  });
+  const meeting = await getMeetingById(meetingId);
 
-  if (response.status === 404 || response.status === 400) {
+  if (!meeting) {
     notFound();
   }
 
-  if (!response.ok) {
-    throw new Error("Unable to load this meeting.");
-  }
-
-  const meeting: Meeting = await response.json();
-
   return <MeetingDetail meeting={meeting} />;
 }
-
