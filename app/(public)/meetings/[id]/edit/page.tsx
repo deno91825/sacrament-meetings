@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { auth } from "@/auth";
+import { notFound, redirect } from "next/navigation";
 import MeetingForm from "@/components/MeetingForm";
 import { getMeetingById } from "@/lib/meetings-db";
 import { updateMeeting } from "@/lib/actions";
@@ -9,6 +10,8 @@ type Props = {
 };
 
 export default async function EditMeetingPage({ params }: Props) {
+  const session = await auth();
+  if (!session?.user) redirect("/login");
   const { id } = await params;
   const meetingId = Number(id);
 
@@ -32,3 +35,4 @@ export default async function EditMeetingPage({ params }: Props) {
     </div>
   );
 }
+

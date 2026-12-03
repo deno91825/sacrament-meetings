@@ -12,6 +12,12 @@ const geist = Geist({
 export const metadata: Metadata = {
   title: "Sacrament Meeting Planner",
   description: "Plan and organize sacrament meeting programs.",
+  openGraph: {
+    title: "Sacrament Meeting Planner",
+    description: "Plan and organize sacrament meeting programs.",
+    type: "website",
+    siteName: "Sacrament Meeting Planner",
+  },
 };
 
 export default function RootLayout({
@@ -31,3 +37,5 @@ export default function RootLayout({
     </html>
   );
 }
+
+

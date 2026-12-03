@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
@@ -129,6 +130,11 @@ function readMeeting(formData: FormData) {
   return { success: true as const, data };
 }
 
+async function requireAdmin() {
+  const session = await auth();
+  if (!session?.user) redirect("/login");
+}
+
 export type MeetingActionState = {
   errors?: Record<string, string[] | undefined>;
   message?: string;
@@ -138,6 +144,7 @@ export async function createMeeting(
   _previousState: MeetingActionState,
   formData: FormData
 ): Promise<MeetingActionState> {
+  await requireAdmin();
   const result = readMeeting(formData);
   if (!result.success) return { errors: result.errors };
 
@@ -162,6 +169,7 @@ export async function updateMeeting(
   _previousState: MeetingActionState,
   formData: FormData
 ): Promise<MeetingActionState> {
+  await requireAdmin();
   if (!Number.isInteger(id) || id <= 0) {
     return { message: "Invalid meeting ID." };
   }
@@ -189,6 +197,7 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(formData: FormData): Promise<void> {
+  await requireAdmin();
   const id = Number(formData.get("id"));
 
   if (!Number.isInteger(id) || id <= 0) {
@@ -207,3 +216,7 @@ export async function deleteMeeting(formData: FormData): Promise<void> {
   revalidatePath("/admin");
   redirect("/admin");
 }
+
+
+
+

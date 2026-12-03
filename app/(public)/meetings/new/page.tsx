@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { auth } from "@/auth";
+import { redirect } from "next/navigation";
 import MeetingForm from "@/components/MeetingForm";
 import { createMeeting } from "@/lib/actions";
 
-export default function NewMeetingPage() {
+export default async function NewMeetingPage() {
+  const session = await auth();
+  if (!session?.user) redirect("/login");
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <div>
@@ -18,3 +22,4 @@ export default function NewMeetingPage() {
     </div>
   );
 }
+

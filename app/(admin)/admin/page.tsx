@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getAllMeetings } from "@/lib/meetings-db";
 import { deleteMeeting } from "@/lib/actions";
+import SignOutButton from "@/components/SignOutButton";
 
 export default async function AdminPage() {
   const meetings = await getAllMeetings();
@@ -14,12 +15,16 @@ export default async function AdminPage() {
             Create, edit, and manage sacrament meeting programs.
           </p>
         </div>
-        <Link
-          href="/meetings/new"
-          className="rounded-lg bg-blue-800 px-5 py-3 font-semibold text-white hover:bg-blue-900"
-        >
-          Create meeting
-        </Link>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/meetings/new"
+            className="rounded-lg bg-blue-800 px-5 py-3 font-semibold text-white hover:bg-blue-900"
+          >
+            Create meeting
+          </Link>
+          <SignOutButton />
+        </div>
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-white">
@@ -69,7 +74,9 @@ export default async function AdminPage() {
             </tbody>
           </table>
         ) : (
-          <p className="p-6 text-gray-600">No meetings have been created yet.</p>
+          <p className="p-6 text-gray-600">
+            No meetings have been created yet.
+          </p>
         )}
       </div>
     </div>
